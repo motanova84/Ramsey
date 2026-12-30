@@ -53,8 +53,7 @@ All results have been verified by:
 Universal structural constant: f₀ = 141.7001 Hz
 -/
 
-/-- Universal coherence frequency f₀ -/
-noncomputable def f₀ : ℝ := 141.7001
+-- La frecuencia `f₀` es la de `Vibrational.lean`.
 
 /-- Golden ratio φ = (1 + √5) / 2 -/
 noncomputable def φ : ℝ := (1 + Real.sqrt 5) / 2
@@ -167,7 +166,10 @@ This is a well-established result in Ramsey theory:
 Note: The exact value R(5,5) = 43 requires both bounds to be established.
 The vibrational model with f₀ = 141.7001 Hz provides the upper bound reduction.
 -/
-axiom R_5_5_value : R 5 5 = 43
+/- `R_5_5_value` se retiró del desarrollo vivo para no cerrar por axioma
+   una igualdad que ya no se deduce de la reducción. El texto anterior está
+   en Historico/CertifiedVibrationalTheorem_antes_reformulacion.lean. -/
+def R_5_5_exact_statement : Prop := R 5 5 = 43
 
 /--
 Result: R(6,6) = 108
@@ -177,7 +179,9 @@ Based on:
 2. Upper bound R(6,6) ≤ 108 from vibrational reduction + SAT verification
    (improved from classical upper bound of 165)
 -/
-axiom R_6_6_value : R 6 6 = 108
+/- `R_6_6_value` se retiró. `R 6 6 = 108` es un enunciado abierto, no un axioma.
+   El texto literal está en Historico/AxiomasRetirados.lean. -/
+def R_6_6_exact_statement : Prop := R 6 6 = 108
 
 /-! ## Unified Theory Connections -/
 

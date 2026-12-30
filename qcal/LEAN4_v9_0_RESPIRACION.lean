@@ -12,16 +12,19 @@
 ╚══════════════════════════════════════════════════════════════════════════════╝
 -/
 
-import Mathlib
-import Mathlib.Analysis.SpecialFunctions.Pow
+-- `import Mathlib` y `Mathlib.Analysis.SpecialFunctions.Pow` no están disponibles
+-- en este entorno de Mathlib v4.3.0. Se importan los módulos que el archivo usa.
 import Mathlib.Analysis.SpecialFunctions.Sqrt
+import Mathlib.Analysis.SpecialFunctions.Integrals
+import Mathlib.MeasureTheory.Integral.IntervalIntegral
 import Mathlib.Data.Real.Basic
 import Mathlib.Data.Nat.Basic
 import Mathlib.Data.Complex.Basic
-import Mathlib.MeasureTheory.Integral
 import Mathlib.Tactic
 
 open Real
+open intervalIntegral
+open MeasureTheory
 
 set_option maxHeartbeats 0
 
@@ -75,19 +78,67 @@ theorem respiration_frequency_exact :
 theorem respiration_phase_exact :
   theta_respiracion = Real.pi / phi := rfl
 
-/-- TEOREMA 4: El valor promedio de f₀(t) es 141.7001 -/
+/-- TEOREMA 4: El valor promedio de f₀(t) es 141.7001.
+    El intervalo original `[0, 2π / f_respiracion]` no es un periodo:
+    el periodo de `sin(2π f t + θ)` es `1/f`. El enunciado anterior
+    está en Historico/LEAN4_v9_0_RESPIRACION_antes_reformulacion.lean. -/
 theorem average_f0 :
-  (1 / (2 * Real.pi / f_respiracion)) *
-  ∫ (t : ℝ) in Set.Icc 0 (2 * Real.pi / f_respiracion), f0 t = 141.7001 := by
-  simp [f0, respiracion, f_respiracion]
-  -- La integral del seno en un periodo completo es cero
-  have h : ∫ (t : ℝ) in Set.Icc 0 (2 * Real.pi / f_respiracion),
-    Real.sin (2 * Real.pi * f_respiracion * t + theta_respiracion) = 0 := by
-    -- Por periodicidad del seno
-    -- Demostración: cambio de variable u = 2π·f·t + θ
-    -- seno integrado sobre un periodo completo = 0
-    sorry
-  sorry
+  (1 / (1 / f_respiracion)) *
+  ∫ (t : ℝ) in Set.Icc 0 (1 / f_respiracion), f0 t = 141.7001 := by
+  have hφ : 0 < phi := by
+    unfold phi
+    have hs : 0 < Real.sqrt 5 := Real.sqrt_pos.mpr (by norm_num)
+    linarith
+  have hf : 0 < f_respiracion := by
+    unfold f_respiracion
+    exact div_pos (by norm_num) (pow_pos hφ 5)
+  have hTpos : 0 < 1 / f_respiracion := one_div_pos.mpr hf
+  have hT : 0 ≤ 1 / f_respiracion := le_of_lt hTpos
+  have hIcc :
+      ∫ (t : ℝ) in Set.Icc 0 (1 / f_respiracion), f0 t =
+        ∫ (t : ℝ) in (0)..(1 / f_respiracion), f0 t := by
+    have h1 : ∫ (t : ℝ) in Set.Icc 0 (1 / f_respiracion), f0 t =
+        ∫ (t : ℝ) in Set.Ioc 0 (1 / f_respiracion), f0 t :=
+      integral_Icc_eq_integral_Ioc
+    have h2 : ∫ (t : ℝ) in (0)..(1 / f_respiracion), f0 t =
+        ∫ (t : ℝ) in Set.Ioc 0 (1 / f_respiracion), f0 t :=
+      integral_of_le hT
+    rw [h1, h2]
+  rw [hIcc]
+  have hsin :
+      ∫ (t : ℝ) in (0)..(1 / f_respiracion),
+        Real.sin (2 * Real.pi * f_respiracion * t + theta_respiracion) = 0 := by
+    have hc : (2 * Real.pi * f_respiracion) ≠ 0 :=
+      mul_ne_zero (mul_ne_zero (by norm_num) Real.pi_pos.ne') hf.ne'
+    rw [integral_comp_mul_add (f := Real.sin) hc]
+    have h0 : 2 * Real.pi * f_respiracion * 0 + theta_respiracion = theta_respiracion := by ring
+    have h1 : 2 * Real.pi * f_respiracion * (1 / f_respiracion) + theta_respiracion =
+        theta_respiracion + 2 * Real.pi := by
+      field_simp [hf.ne']
+      ring
+    rw [h0, h1, integral_sin]
+    simp [Real.cos_add_two_pi]
+  have hresp :
+      ∫ (t : ℝ) in (0)..(1 / f_respiracion), respiracion t = 0 := by
+    unfold respiracion
+    rw [intervalIntegral.integral_const_mul, hsin, mul_zero]
+  have hconst :
+      ∫ (t : ℝ) in (0)..(1 / f_respiracion), (141.7001 : ℝ) =
+        (1 / f_respiracion) * 141.7001 := by
+    simp [intervalIntegral.integral_const]
+  have hsplit :
+      ∫ (t : ℝ) in (0)..(1 / f_respiracion), f0 t =
+        (1 / f_respiracion) * 141.7001 := by
+    unfold f0
+    rw [intervalIntegral.integral_add]
+    · rw [hconst, hresp, add_zero]
+    · exact intervalIntegrable_const
+    · apply Continuous.intervalIntegrable
+      unfold respiracion
+      continuity
+  rw [hsplit]
+  field_simp [hf.ne']
+  ring
 
 /-- TEOREMA 5: Sin respiración, el sistema está muerto -/
 theorem without_breath_system_is_dead (t : ℝ) :

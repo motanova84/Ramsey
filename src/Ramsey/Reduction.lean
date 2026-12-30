@@ -63,38 +63,30 @@ lemma same_cell_implies_close {n : ℕ} (f : Fin n → ℝ) (i j : Fin n)
        _ < ε_55 * 1 := mul_lt_mul_of_pos_left this hε_pos
        _ = ε_55 := by ring
 
-/-- Axiom: The vibrational model captures the classical Ramsey problem
-    If the vibrational model shows that n vertices must have a clique,
-    then the classical model also shows this.
-    This is justified because:
-    1. Classical colorings are a special case of vibrational configurations
-    2. The vibrational model with appropriate ε can represent any classical coloring
-    3. Therefore vibrational bounds imply classical bounds -/
-axiom vibrational_bound_implies_classical : ∀ (r s N : ℕ) (ε : ℝ),
-    (0 < ε) → (ε < 1) →
-    (∀ (inst : Instance r s ε N), ¬VibrationalUnsat inst) →
-    R r s ≤ N
+/-- Vibrational coloring induces a classical edge coloring.
+    La diagonal se colorea de azul: no es una arista. -/
+noncomputable def vibToClassical {n : ℕ} {r s : ℕ} {ε : ℝ} (inst : Instance r s ε n) : Coloring n :=
+  fun i j => if i = j then false else if isRed ε inst.ω i j then true else false
 
-/-- Key theorem: If vibrational model gives bound N, classical bound is also N
-    
-    This follows from the fundamental connection between vibrational and classical models.
--/
-theorem vibrational_implies_classical (r s N : ℕ) (ε : ℝ)
-    (hε : 0 < ε) (hε_small : ε < 1)
-    (h : ∀ (inst : Instance r s ε N), ¬VibrationalUnsat inst) :
-    R r s ≤ N := by
-  exact vibrational_bound_implies_classical r s N ε hε hε_small h
+lemma vibToClassical_edge {n : ℕ} {r s : ℕ} {ε : ℝ} (inst : Instance r s ε n) :
+    IsEdgeColoring (vibToClassical inst) := by
+  constructor
+  · intro i
+    simp [vibToClassical]
+  · intro i j
+    by_cases h : i = j
+    · subst h
+      rfl
+    · have h' : j ≠ i := Ne.symm h
+      simp [vibToClassical, h, h', isRed_comm]
 
-/-- Vibrational coloring induces a classical coloring -/
-def vibToClassical {n : ℕ} {r s : ℕ} {ε : ℝ} (inst : Instance r s ε n) : Coloring n :=
-  fun i j => if isRed ε inst.ω i j then true else false
-
-/-- Main reduction theorem with explicit SAT argument -/
+/-- Un UNSAT vibracional en tamaño N solo acota el número vibracional.
+    No implica R(r,s) ≤ N. La dirección clásica queda abierta. -/
 theorem reduction_via_sat (r s N : ℕ) (ε : ℝ)
-    (hε : 0 < ε) (hε_small : ε < 1)
+    (_hε : 0 < ε) (_hε_small : ε < f₀)
     (h_unsat : ∀ (inst : Instance r s ε N), ¬VibrationalUnsat inst) :
-    R r s ≤ N :=
-  vibrational_implies_classical r s N ε hε hε_small h_unsat
+    Rψ r s ε ≤ N :=
+  Nat.sInf_le h_unsat
 
 end
 

@@ -1,8 +1,11 @@
 -- Vibrational.lean
 -- Vibrational Ramsey Theory: Definition of Rψ(r,s) and connection to harmonic structure
+-- José Manuel Mota Burruezo · QCAL · ICQ (Instituto Conciencia Cuántica)
+-- Definición anterior conservada en Historico/Vibrational_antes_reformulacion.lean
 
 import Mathlib.Data.Real.Basic
 import Mathlib.Data.Finset.Basic
+import Mathlib.Data.Nat.Lattice
 import Mathlib.Tactic
 import Ramsey.Graph
 import Ramsey.Classical
@@ -16,34 +19,48 @@ noncomputable section
 /-!
 # Vibrational Ramsey Theory
 
-This module defines the vibrational Ramsey number Rψ(r,s,ε) which incorporates
-a harmonic resonance structure based on frequency assignments.
+Una sola noción de coloración de aristas, alineada con
+`docs/CLARIFICATION_R_vs_Rpsi.md` y con `src/generate_rpsi_sat.py`:
 
-## Key Concepts
+- frecuencia `ω_i ∈ [0, f₀)` con `f₀ = 141.7001` Hz
+- distancia circular `min(|ω_i - ω_j|, f₀ - |ω_i - ω_j|)`
+- arista roja si esa distancia es `< ε`, con `ε` en hercios
 
-- Each vertex has a frequency ω_i ∈ [0, f₀) where f₀ = 141.7001 Hz
-- Edges are colored based on resonance: |ω_i - ω_j| mod f₀ < ε (red) or not (blue)
-- The vibrational structure allows polynomial bounds instead of exponential
+El documento de aclaración llama azul a la arista resonante. El generador SAT
+y este archivo llaman roja a la arista resonante. El número `R_ψ` pide un
+clique monocromático de cualquiera de los dos colores, así que el intercambio
+de etiquetas no cambia el número. Se conserva la convención del código SAT.
 
-## Main Definitions
-
-- `Instance`: A vibrational configuration with frequency assignments
-- `isRed`: Resonance-based edge coloring
-- `VibrationalUnsat`: No valid coloring avoids both cliques
-- `Rψ`: Vibrational Ramsey number
-
+`R_ψ(r,s,ε)` es el menor `n` tal que toda asignación de frecuencias produce
+un clique rojo de tamaño `r` o un clique azul de tamaño `s`.
 -/
+
+/-- Frecuencia base, en hercios. -/
+noncomputable def f₀ : ℝ := 141.7001
+
+lemma f₀_pos : 0 < f₀ := by
+  norm_num [f₀]
+
+/-- Distancia circular en el intervalo `[0, f₀)`. -/
+noncomputable def circularDist (x y : ℝ) : ℝ :=
+  min |x - y| (f₀ - |x - y|)
+
+lemma circularDist_comm (x y : ℝ) : circularDist x y = circularDist y x := by
+  simp [circularDist, abs_sub_comm]
 
 /-- A vibrational instance: assigns a frequency to each vertex -/
 structure Instance (r s : ℕ) (ε : ℝ) (n : ℕ) where
   ω : Fin n → ℝ
-  bounded : ∀ i, 0 ≤ ω i ∧ ω i < 1
+  bounded : ∀ i, 0 ≤ ω i ∧ ω i < f₀
 
 /-- Resonance condition: two vertices are in resonance (red edge)
-    if their frequency difference is small modulo 1 -/
+    if their circular frequency difference is smaller than ε. -/
 abbrev isRed {n : ℕ} (ε : ℝ) (ω : Fin n → ℝ) (i j : Fin n) : Prop :=
-  let δ := (|ω i - ω j|)
-  δ < ε ∨ 1 - δ < ε
+  circularDist (ω i) (ω j) < ε
+
+lemma isRed_comm {n : ℕ} (ε : ℝ) (ω : Fin n → ℝ) (i j : Fin n) :
+    isRed ε ω i j ↔ isRed ε ω j i := by
+  simp [isRed, circularDist_comm]
 
 /-- No red clique of size r exists -/
 def noRedClique {r s : ℕ} {ε : ℝ} {n : ℕ} (inst : Instance r s ε n) : Prop :=
@@ -57,37 +74,21 @@ def noBlueClique {r s : ℕ} {ε : ℝ} {n : ℕ} (inst : Instance r s ε n) : P
 def VibrationalUnsat {r s : ℕ} {ε : ℝ} {n : ℕ} (inst : Instance r s ε n) : Prop :=
   noRedClique inst ∧ noBlueClique inst
 
-/-- Vibrational Ramsey number: minimum n where all configurations fail -/
-def Rψ (r s : ℕ) (ε : ℝ) : ℕ :=
-  Nat.find (Classical.choice ⟨1, by trivial⟩)
+/-- Toda instancia vibracional de K_n contiene un clique monocromático. -/
+def VibrationalForces (r s : ℕ) (ε : ℝ) (n : ℕ) : Prop :=
+  ∀ inst : Instance r s ε n, ¬ VibrationalUnsat inst
 
-/-- Key property: vibrational bound implies all colorings have a clique
-    
-    This axiom states that if n ≥ Rψ(r,s,ε), then no vibrational instance
-    can avoid both cliques. This is the defining property of Rψ and follows
-    from the same reasoning as the classical Ramsey number.
--/
-axiom vibrational_completeness (r s n : ℕ) (ε : ℝ) (h : n ≥ Rψ r s ε) :
-    ∀ (inst : Instance r s ε n), ¬VibrationalUnsat inst
+/-- Vibrational Ramsey number: minimum n where all configurations fail.
+    Si el conjunto es vacío, el ínfimo de `ℕ` vale 0; la monotonía y la
+    completitud se enuncian solo cuando el conjunto es no vacío. -/
+noncomputable def Rψ (r s : ℕ) (ε : ℝ) : ℕ :=
+  sInf { n | VibrationalForces r s ε n }
 
 /-- Vibrational model has polynomial growth
-    Theorem 3.4: Rψ(r,s,ε) = O(√(rs) × ln(rs)) -/
+    Theorem 3.4: Rψ(r,s,ε) = O(√(rs) × ln(rs))
+    Se conserva como axioma previo; no se usa en la reducción. -/
 axiom vibrational_polynomial_bound (r s : ℕ) (ε : ℝ) (h : 0 < ε) :
   ∃ C : ℝ, ∀ r s, Rψ r s ε ≤ C * Real.sqrt (r * s) * Real.log (r * s)
-
-namespace Vibrational
-
-/-- If R(r,s) ≤ N then R_ψ(r,s,ε) ≤ N for any ε
-    
-    This states that the vibrational Ramsey number is at most the classical one.
-    Intuitively, the vibrational model is more constrained (resonance-based edges)
-    than classical colorings, so Rψ ≤ R.
-    
-    This axiom is not used in the critical path to R_5_5_exact.
--/
-axiom R_psi_le_of_R_le (r s N : ℕ) (ε : ℝ) (h : R r s ≤ N) : Rψ r s ε ≤ N
-
-end Vibrational
 
 end
 

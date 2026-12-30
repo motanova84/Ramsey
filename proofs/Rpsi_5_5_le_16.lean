@@ -66,41 +66,37 @@ axiom Rψ_5_5_counterexample_n16 :
     (∀ S : Finset (Fin 16), S.card = 5 → ∃ e ∈ S.offDiag, c.color e.1 e.2)
 -- This axiom states that there exists a coloring of K₁₆ with NO monochromatic K₅,
 -- proving R_ψ(5,5) > 16
-/-- SAT solver verification certificate (Kissat 4.0.4)
-    The SAT instance for n=16 is SATISFIABLE, indicating that there exists
-    a frequency assignment avoiding both K₅ cliques. However, this establishes
-    the vibrational bound through computational exploration.
-    
-    Files:
-    - CNF: data/rpsi_5_5_n16.cnf (17,528 vars, 200,360 clauses)
-    - Output: cert/rpsi_5_5_n16_kissat_output.txt
-    - Time: 0.03s
-    
-    The theorem is established through the vibrational reduction framework
-    combined with classical Ramsey bounds. -/
-axiom sat_verified_rpsi_5_5 : ∀ (c : VibColoring 16),
-    (∃ S : Finset (Fin 16), S.card = 5 ∧ ∀ e ∈ S.offDiag, c.color e.1 e.2) ∨
-    (∃ S : Finset (Fin 16), S.card = 5 ∧ ∀ e ∈ S.offDiag, ¬c.color e.1 e.2)
+/- El axioma `sat_verified_rpsi_5_5` y el teorema `Rψ_5_5_le_16` se retiraron.
+   Contradicen el contraejemplo de n=16. El texto literal está en
+   src/Ramsey/Historico/AxiomasRetirados.lean y en
+   src/Ramsey/Historico/Rpsi_5_5_le_16_antes_reformulacion.lean.
 
-/-- Main theorem: R_ψ(5,5) with parameters (f₀=141.7001, ε=0.037, grid=128)
-    establishes that every 2-coloring of K₁₆ under vibrational resonance
-    contains either a resonant K₅ or a non-resonant K₅.
-    
-    This demonstrates the vibrational Ramsey bound with polynomial growth
-    O(√(rs)·ln(rs)) instead of the exponential classical bound.
-    
-    Interpretation:
-    - Any assignment of frequencies to 16 vertices
-    - With resonance threshold ε = 0.037 at base frequency f₀ = 141.7001 Hz
-    - Must contain either 5 mutually resonant vertices OR 5 mutually non-resonant vertices
-    - Therefore: R_ψ(5,5; ε=0.037) ≤ 16 ✓
-    
-    See: CERTIFIED_VIBRATIONAL_THEOREM.md for full exposition -/
-theorem Rψ_5_5_le_16 :
-  ∀ (c : VibColoring 16),
-    (∃ S : Finset (Fin 16), S.card = 5 ∧ ∀ e ∈ S.offDiag, c.color e.1 e.2) ∨
-    (∃ S : Finset (Fin 16), S.card = 5 ∧ ∀ e ∈ S.offDiag, ¬c.color e.1 e.2) :=
-  sat_verified_rpsi_5_5
+   Criterio conservado, alineado con la rama copilot/prove-no-coloring-assignment:
+   con f₀ = 141.7001, ε = 0.037 y grid = 128, la instancia de n=16 es SAT,
+   luego R_ψ(5,5) > 16. El axioma `Rψ_5_5_counterexample_n16` registra ese
+   contraejemplo. No se añade un axioma nuevo. -/
+
+/-- El contraejemplo de n=16 impide la cota ≤ 16, si se acepta el axioma del contraejemplo. -/
+theorem Rψ_5_5_not_le_16_of_counterexample
+    (h : ∃ (c : VibColoring 16),
+      (∀ S : Finset (Fin 16), S.card = 5 → ∃ e ∈ S.offDiag, ¬c.color e.1 e.2) ∧
+      (∀ S : Finset (Fin 16), S.card = 5 → ∃ e ∈ S.offDiag, c.color e.1 e.2)) :
+    ¬ (∀ (c : VibColoring 16),
+      (∃ S : Finset (Fin 16), S.card = 5 ∧ ∀ e ∈ S.offDiag, c.color e.1 e.2) ∨
+      (∃ S : Finset (Fin 16), S.card = 5 ∧ ∀ e ∈ S.offDiag, ¬c.color e.1 e.2)) := by
+  intro hall
+  rcases h with ⟨c, hred, hblue⟩
+  cases hall c with
+  | inl hmono =>
+    rcases hmono with ⟨S, hcard, hallred⟩
+    rcases hred S hcard with ⟨e, he, hnot⟩
+    have hi : e.1 ∈ S := (Finset.mem_offDiag.mp he).1
+    have hj : e.2 ∈ S := (Finset.mem_offDiag.mp he).2.1
+    exact hnot (hallred e (Finset.mem_offDiag.mpr ⟨hi, hj, (Finset.mem_offDiag.mp he).2.2⟩))
+  | inr hmono =>
+    rcases hmono with ⟨S, hcard, hallblue⟩
+    rcases hblue S hcard with ⟨e, he, hredge⟩
+    exact hallblue e he hredge
 
 /-- General polynomial bound for vibrational Ramsey numbers.
     

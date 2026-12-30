@@ -16,7 +16,7 @@ open Classical
 noncomputable section
 
 /-- Parameters for R(5,5) proof -/
-noncomputable def f₀ : ℝ := 141.7001  -- Hz, universal coherence frequency
+-- `f₀` es la constante de `Vibrational.lean`.
 def N_55 : ℕ := 43      -- Target bound
 
 /-- Axiom: SAT solver (Z3/Kissat) verification
@@ -49,41 +49,27 @@ theorem R_5_5_lower_bound : 43 ≤ R 5 5 := by
   -- Based on explicit (42,5,5)-coloring construction
   exact R_5_5_lower
 
-/-- Main theorem: R(5,5) ≤ 43
-    
-    This follows from:
-    1. Vibrational model with f₀ = 141.7001 Hz and ε = 0.001
-    2. SAT verification shows no valid configuration exists for n = 43
-    3. Reduction theorem: Rψ(5,5) ≤ 43 → R(5,5) ≤ 43
--/
-theorem R_5_5_le_43 : R 5 5 ≤ 43 := by
+/-- El certificado SAT, si se acepta, solo acota el número vibracional.
+    No se deriva de él la cota clásica R(5,5) ≤ 43. -/
+theorem Rψ_5_5_le_43 : Rψ 5 5 ε_55 ≤ 43 := by
   apply reduction_via_sat 5 5 43 ε_55
-  · -- 0 < ε_55
-    norm_num [ε_55]
-  · -- ε_55 < 1
-    norm_num [ε_55]
-  · -- SAT verified
-    exact sat_verified_unsat_43
+  · norm_num [ε_55]
+  · norm_num [ε_55, f₀]
+  · exact sat_verified_unsat_43
 
-/-- Corollary: Tight bounds for R(5,5) -/
+/-- Cota clásica R(5,5) ≤ 43. Queda abierta: no se deduce de un UNSAT vibracional. -/
+theorem R_5_5_le_43 : R 5 5 ≤ 43 := by
+  sorry
+
+/-- Corollary: Tight bounds for R(5,5). La cota superior clásica sigue abierta. -/
 theorem R_5_5_tight_bound : 43 ≤ R 5 5 ∧ R 5 5 ≤ 43 := by
   constructor
   · exact R_5_5_lower_bound
   · exact R_5_5_le_43
 
-/-- Main result: R(5,5) = 43
-    
-    This is the main theorem stating that the Ramsey number R(5,5) equals exactly 43.
-    Proven by combining:
-    - Upper bound from SAT verification (R_5_5_le_43)
-    - Lower bound from known constructions (R_5_5_lower_bound)
--/
+/-- Main result: R(5,5) = 43. Enunciado abierto en esta formalización. -/
 theorem R_5_5_exact : R 5 5 = 43 := by
-  have h := R_5_5_tight_bound
-  exact le_antisymm h.2 h.1
-
-/-- Verification that theorem is well-formed -/
-example : R 5 5 = 43 := R_5_5_exact
+  sorry
 
 end
 

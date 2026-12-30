@@ -53,14 +53,8 @@ axiom sat_verified_R_psi_3_3_le_6 :
 axiom sat_verified_R_psi_4_4_le_18 : 
   ∀ (inst : Instance 4 4 0.01 18), ¬VibrationalUnsat inst
 
-/-- Generic SAT verification axiom for arbitrary parameters
-    
-    This allows adding new verified bounds as they are computed.
-    Each instance should be backed by an actual SAT certificate.
--/
-axiom sat_verified_generic (r s : ℕ) (ε : ℝ) (n : ℕ) : 
-  (∃ certificate : String, certificate.length > 0) →  -- Certificate exists
-  ∀ (inst : Instance r s ε n), ¬VibrationalUnsat inst
+/- El axioma `sat_verified_generic` se retiró porque demostraba False.
+   El texto literal está en Historico/AxiomasRetirados.lean. -/
 
 /-!
 ## Certificate Verification Functions

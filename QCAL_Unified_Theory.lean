@@ -49,56 +49,62 @@ class MillenniumProblem (P : Type) where
   problem_statement : String
   qcal_operator : String
   universal_constant : ℝ
+  universal_constant_pos : 0 < universal_constant
   verification_method : String
 
 /-- P vs NP instance -/
 structure PvsNP where
   statement : String := "P ≠ NP"
 
-instance : MillenniumProblem PvsNP where
+noncomputable instance : MillenniumProblem PvsNP where
   problem_statement := "P ≠ NP"
   qcal_operator := "D_PNP"
   universal_constant := 2.5773
+  universal_constant_pos := by norm_num
   verification_method := "TreewidthICProtocol"
 
 /-- Riemann Hypothesis instance -/
 structure RiemannHypothesis where
   statement : String := "ζ(s) = 0 → Re(s) = 1/2"
 
-instance : MillenniumProblem RiemannHypothesis where
+noncomputable instance : MillenniumProblem RiemannHypothesis where
   problem_statement := "ζ(s) = 0 → Re(s) = 1/2"
   qcal_operator := "H_Ψ"
   universal_constant := 141.7001
+  universal_constant_pos := by norm_num
   verification_method := "AdelicSpectralProtocol"
 
 /-- BSD Conjecture instance -/
 structure BSDConjecture where
   statement : String := "BSD Conjecture"
 
-instance : MillenniumProblem BSDConjecture where
+noncomputable instance : MillenniumProblem BSDConjecture where
   problem_statement := "Birch and Swinnerton-Dyer Conjecture"
   qcal_operator := "L_E"
   universal_constant := 1.0
+  universal_constant_pos := by norm_num
   verification_method := "EllipticCurveProtocol"
 
 /-- Navier-Stokes instance -/
 structure NavierStokes where
   statement : String := "Global regularity of Navier-Stokes"
 
-instance : MillenniumProblem NavierStokes where
+noncomputable instance : MillenniumProblem NavierStokes where
   problem_statement := "Navier-Stokes global regularity"
   qcal_operator := "NS_Regularizer"
   universal_constant := 0.5772
+  universal_constant_pos := by norm_num
   verification_method := "FluidDynamicsProtocol"
 
 /-- Ramsey Numbers instance -/
 structure RamseyNumbers where
   statement : String := "Polynomial bound on Ramsey numbers"
 
-instance : MillenniumProblem RamseyNumbers where
+noncomputable instance : MillenniumProblem RamseyNumbers where
   problem_statement := "R(r,s) polynomial bound via vibration"
   qcal_operator := "R_Vibrational"
   universal_constant := 43/108
+  universal_constant_pos := by norm_num
   verification_method := "VibrationalResonanceProtocol"
 
 /-- QCAL unification axiom: every millennium problem has a spectral solution -/
@@ -152,7 +158,6 @@ theorem millennium_problems_unified :
   constructor
   · exact qcal_framework_exists
   · intro P _
-    -- All our constants are positive
-    sorry  -- This would require runtime inspection of the instance
+    exact MillenniumProblem.universal_constant_pos
 
 end QCALUnified
