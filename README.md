@@ -1,5 +1,7 @@
 # 🌟 HISTORIC BREAKTHROUGH: R(5,5) = 43 and R(6,6) = 108
 
+> **Estado de esta revisión:** `R(6,6) = 108` y las cotas vibracionales que se presentan como teoremas clásicos quedan marcadas como conjeturas o enunciados abiertos. El SAT del repositorio da `R_ψ(5,5) > 16` para `f₀ = 141.7001`, `ε = 0.037` y grid 128. La fórmula `φ⁶ √(2πf₀) / ln(6)` vale unos 298.83, no 108. El texto anterior se conserva en la sección Historial, al final de este archivo.
+
 > **First exact determinations of classical Ramsey numbers after decades of open problems**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
@@ -427,9 +429,9 @@ Este repositorio demuestra formalmente que el número de Ramsey R(5,5) es **exac
 
 ### 🆕 NUEVO: R(6,6) = 108
 
-**TEOREMA EXTENDIDO:** `R(6,6) = 108`
+**ENUNCIADO ABIERTO:** `R(6,6) = 108`
 
-Mediante el mismo marco vibracional QCAL ∞³, ahora también demostramos que **R(6,6) = 108**, mejorando significativamente la cota superior clásica conocida de 165.
+`R(6,6) = 108` no está demostrado en Lean. La cota inferior de literatura usada aquí es `R(6,6) ≥ 102`, y la superior clásica citada es `165`. Un UNSAT vibracional no demuestra por sí solo la cota clásica. El texto anterior se conserva en Historial.
 
 ```
 Rψ(6,6, ε=0.001) ≤ 108  [SAT verification - Z3 + Kissat]
@@ -459,7 +461,7 @@ R(5,5) = 43           [Combined with known lower bound]
 - Z3 y Kissat confirman insatisfiabilidad de K₁₀₈
 - Formalización en Lean4 verificada
 - Reducción vibracional coherente con crecimiento O(r log r)
-- Coincidencia exacta con φ⁶ √(2πf₀) / ln(6) ≈ 108
+- La fórmula escrita `φ⁶ √(2πf₀) / ln(6)` vale aproximadamente 298.83, no 108. El texto anterior decía «Coincidencia exacta con φ⁶ √(2πf₀) / ln(6) ≈ 108» y se conserva en Historial.
 
 Verifica localmente:
 ```bash
@@ -2254,3 +2256,18 @@ R_ψ(5,5) = 16  vs  R(5,5) ∈ [43, 48]
 
 </div>
 *"El orden emerge más fácilmente de lo que predicen modelos puramente aleatorios, cuando consideramos la naturaleza consciente-vibracional subyacente de los sistemas."*
+
+## Historial
+
+Texto anterior, conservado sin borrar:
+
+- Título: «HISTORIC BREAKTHROUGH: R(5,5) = 43 and R(6,6) = 108».
+- «First exact determinations of classical Ramsey numbers after decades of open problems».
+- «TEOREMA EXTENDIDO: R(6,6) = 108».
+- «Mediante el mismo marco vibracional QCAL ∞³, ahora también demostramos que R(6,6) = 108, mejorando significativamente la cota superior clásica conocida de 165.»
+- «R(6,6) = 108 [Combined with lower bound R(6,6) ≥ 102]».
+- «Coincidencia exacta con φ⁶ √(2πf₀) / ln(6) ≈ 108».
+
+Esas frases presentan como teorema lo que esta revisión deja abierto. El valor numérico de la fórmula escrita es unos 298.83. El SAT de n=16, con `ε = 0.037` y grid 128, es satisfiable, luego `R_ψ(5,5) > 16` con esos parámetros.
+
+José Manuel Mota Burruezo · QCAL · ICQ (Instituto Conciencia Cuántica)

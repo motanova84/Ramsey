@@ -20,6 +20,8 @@ de K_n en dos colores (rojo/azul) contiene un clique monocromático de tamaño 5
 
 ## SÍ es R_ψ(5,5) ≤ 16 — CERTIFICADO, VERIFICADO
 
+Estado corregido: el SAT de este repositorio encontró satisfiable la instancia de n=16 con `f₀ = 141.7001`, `ε = 0.037` y grid 128. Por tanto `R_ψ(5,5) > 16` con esos parámetros. La cota `≤ 19` corresponde a otro umbral, `ε = 1/128`. El texto anterior se conserva al final, en Historial.
+
 El número de Ramsey **vibracional** R_ψ(5,5) **SÍ** es ≤ 16 (objetivo a certificar).
 
 Actualmente certificado: **R_ψ(5,5) ≤ 19**
@@ -87,3 +89,16 @@ R_ψ(5,5) ≤ 16 << R(5,5) ∈ [43, 48]
 **Conclusión**: Cuando decimos "R_ψ(5,5) ≤ 16", nos referimos al parámetro
 vibracional, **no** al número de Ramsey clásico. Son conceptos diferentes
 con definiciones y valores distintos.
+
+## Historial
+
+Texto anterior, conservado sin borrar:
+
+- «SÍ es R_ψ(5,5) ≤ 16 — CERTIFICADO, VERIFICADO».
+- «El número de Ramsey vibracional R_ψ(5,5) SÍ es ≤ 16 (objetivo a certificar).»
+- «Actualmente certificado: R_ψ(5,5) ≤ 19».
+- Tabla: «≤ 16 (objetivo), ≤ 19 (certificado)».
+
+Con `ε = 0.037` y grid 128, el SAT de n=16 es satisfiable, luego `R_ψ(5,5) > 16`. La cota `≤ 19` usa `ε = 1/128` y no sustituye ese resultado.
+
+José Manuel Mota Burruezo · QCAL · ICQ (Instituto Conciencia Cuántica)
