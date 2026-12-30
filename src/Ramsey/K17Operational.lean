@@ -37,7 +37,13 @@ noncomputable def v2Norm : ℝ := Real.sqrt (normSq v2)
 noncomputable def vTruthNorm : ℝ := Real.sqrt (normSq vTruth)
 
 theorem v1Norm_eq : v1Norm = 15 := by
-  norm_num [v1Norm, v1_normSq]
+  unfold v1Norm
+  have hnorm : ((normSq v1 : ℤ) : ℝ) = 225 := by
+    rw [v1_normSq]
+    norm_num
+  rw [hnorm]
+  have h : (15 : ℝ) ^ 2 = 225 := by norm_num
+  rw [← h, Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 15)]
 
 theorem v2Norm_eq : v2Norm = Real.sqrt 136 := by
   simp [v2Norm, v2_normSq]
@@ -62,7 +68,6 @@ structure RealVec3 where
   x : ℝ
   y : ℝ
   z : ℝ
-  deriving DecidableEq, Repr
 
 noncomputable def resonanceVector : RealVec3 :=
   ⟨(vTruth.x : ℝ) * f0, (vTruth.y : ℝ) * f0, (vTruth.z : ℝ) * f0⟩
@@ -97,7 +102,7 @@ def nodeVector : K17Node → IntVec3
   | .N15 => vTruth
   | _ => zeroVec
 
-def nodeFrequency : K17Node → ℝ
+noncomputable def nodeFrequency : K17Node → ℝ
   | .N1 => f0
   | .N8 => fAperture
   | .N13 => fClosure

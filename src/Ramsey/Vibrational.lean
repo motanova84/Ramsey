@@ -5,6 +5,7 @@ import Mathlib.Data.Real.Basic
 import Mathlib.Data.Finset.Basic
 import Mathlib.Tactic
 import Ramsey.Graph
+import Ramsey.Classical
 
 namespace Ramsey
 
@@ -33,29 +34,27 @@ a harmonic resonance structure based on frequency assignments.
 
 -/
 
-variable (r s : ℕ) (ε : ℝ) (n : ℕ)
-
 /-- A vibrational instance: assigns a frequency to each vertex -/
-structure Instance where
+structure Instance (r s : ℕ) (ε : ℝ) (n : ℕ) where
   ω : Fin n → ℝ
   bounded : ∀ i, 0 ≤ ω i ∧ ω i < 1
 
 /-- Resonance condition: two vertices are in resonance (red edge)
     if their frequency difference is small modulo 1 -/
-abbrev isRed (ω : Fin n → ℝ) (i j : Fin n) : Prop :=
-  let δ := |ω i - ω j|
+abbrev isRed {n : ℕ} (ε : ℝ) (ω : Fin n → ℝ) (i j : Fin n) : Prop :=
+  let δ := (|ω i - ω j|)
   δ < ε ∨ 1 - δ < ε
 
 /-- No red clique of size r exists -/
-def noRedClique (inst : Instance r s ε n) : Prop :=
-  ∀ (A : Finset (Fin n)), A.card = r → ∃ i j ∈ A, i < j ∧ ¬ isRed inst.ω i j
+def noRedClique {r s : ℕ} {ε : ℝ} {n : ℕ} (inst : Instance r s ε n) : Prop :=
+  ∀ (A : Finset (Fin n)), A.card = r → ∃ i ∈ A, ∃ j ∈ A, i < j ∧ ¬ isRed ε inst.ω i j
 
 /-- No blue clique of size s exists -/
-def noBlueClique (inst : Instance r s ε n) : Prop :=
-  ∀ (B : Finset (Fin n)), B.card = s → ∃ i j ∈ B, i < j ∧ isRed inst.ω i j
+def noBlueClique {r s : ℕ} {ε : ℝ} {n : ℕ} (inst : Instance r s ε n) : Prop :=
+  ∀ (B : Finset (Fin n)), B.card = s → ∃ i ∈ B, ∃ j ∈ B, i < j ∧ isRed ε inst.ω i j
 
 /-- Vibrational Ramsey condition: configuration avoids both cliques -/
-def VibrationalUnsat (inst : Instance r s ε n) : Prop :=
+def VibrationalUnsat {r s : ℕ} {ε : ℝ} {n : ℕ} (inst : Instance r s ε n) : Prop :=
   noRedClique inst ∧ noBlueClique inst
 
 /-- Vibrational Ramsey number: minimum n where all configurations fail -/

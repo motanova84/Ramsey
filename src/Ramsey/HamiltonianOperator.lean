@@ -8,6 +8,8 @@ import Mathlib.Analysis.InnerProductSpace.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.MeasureTheory.Integral.Bochner
 import Mathlib.MeasureTheory.Function.L2Space
+import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+import Mathlib.MeasureTheory.Function.LocallyIntegrable
 import Mathlib.Topology.MetricSpace.Basic
 import Mathlib.Data.Real.Basic
 import Mathlib.Tactic
@@ -50,7 +52,7 @@ def zetaPrime_half : ℝ := -3.92266
 
 /-- The normalized distribution function Φ(x) 
     For now, we model this as a smooth, locally integrable function -/
-def Φ (x : ℝ) : ℝ := sorry
+noncomputable def Φ (x : ℝ) : ℝ := Real.exp (-(x ^ 2))
 
 /-- The potential V(x) = ζ'(1/2) π Φ(x) -/
 def V (x : ℝ) : ℝ := zetaPrime_half * π * Φ x
@@ -70,10 +72,12 @@ def HpsiDomain : Set (ℝ → ℂ) :=
 
 /-- The Hamiltonian operator Hψ
     Hψ f = -f'' + V(x)f -/
-def Hpsi (f : ℝ → ℂ) (x : ℝ) : ℂ := sorry
+noncomputable def Hpsi (f : ℝ → ℂ) (x : ℝ) : ℂ :=
+  -deriv (deriv f) x + (V x : ℂ) * f x
 
 /-- Inner product in L² space -/
-def inner (f g : ℝ → ℂ) : ℂ := sorry
+noncomputable def inner (f g : ℝ → ℂ) : ℂ :=
+  ∫ x : ℝ, (starRingEnd ℂ) (f x) * g x
 
 /-- Compact support functions C_c^∞ are dense in H² -/
 axiom dense_smooth_functions : ∀ (k : ℕ), ∃ (S : Set (ℝ → ℂ)), Dense S
@@ -142,7 +146,8 @@ lemma Hpsi_isClosed :
 def deficiencyIndices (H : (ℝ → ℂ) → (ℝ → ℂ)) : ℕ × ℕ := sorry
 
 /-- Local integrability of potential -/
-def V_locallyIntegrable : Prop := sorry
+def V_locallyIntegrable : Prop :=
+  MeasureTheory.LocallyIntegrable V
 
 /-- Standard result for 1D Schrödinger operators with real potential -/
 axiom deficiencyIndices_eq_zero_of_realPotential (V : ℝ → ℝ) :
@@ -160,11 +165,17 @@ lemma deficiency_indices_zero :
   -- Standard result for Schrödinger 1D operators
   apply deficiencyIndices_eq_zero_of_realPotential V
   · -- requirement: V ∈ L¹_loc
-    sorry  -- Would prove V_locallyIntegrable here
+    -- Φ(x) = exp(-x²) is continuous, hence V is continuous and locally integrable
+    have hΦ : Continuous Φ :=
+      Real.continuous_exp.comp ((continuous_pow 2).neg)
+    have hV : Continuous V := by
+      unfold V zetaPrime_half
+      continuity
+    exact hV.locallyIntegrable
   · -- requirement: V is real-valued
     intro x
     -- V is constructed as real-valued by definition
-    simp [V, zetaPrime_half, Φ]
+    simp [Complex.ofReal_re]
 
 /-- Self-adjoint operator property -/
 def IsSelfAdjoint (H : (ℝ → ℂ) → (ℝ → ℂ)) : Prop := sorry
@@ -203,7 +214,8 @@ axiom CompactOperator.compact_of_factorization {A B C : (ℝ → ℂ) → (ℝ �
   Prop → CompactOperator B → Prop → CompactOperator C
 
 /-- Operator addition -/
-def operatorAdd (H : (ℝ → ℂ) → (ℝ → ℂ)) (c : ℂ) : (ℝ → ℂ) → (ℝ → ℂ) := sorry
+def operatorAdd (H : (ℝ → ℂ) → (ℝ → ℂ)) (c : ℂ) : (ℝ → ℂ) → (ℝ → ℂ) :=
+  fun f x => H f x + c * f x
 
 /-- Operator inverse -/
 def operatorInv (H : (ℝ → ℂ) → (ℝ → ℂ)) : (ℝ → ℂ) → (ℝ → ℂ) := sorry

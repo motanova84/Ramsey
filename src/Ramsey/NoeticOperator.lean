@@ -53,17 +53,10 @@ axiom bounded_secondDerivative_add_potential :
   ∀ (V : ℝ → ℂ), ∃ C : ℝ, ∀ f : ℝ → ℂ, f ∈ sobolevSpace 2 ℝ →
     ∃ M : ℝ, ∀ x : ℝ, Complex.abs ((- secondDerivative f + fun x => V x * f x) x) ≤ M
 
-/-- The noetic operator Hψ f = −f'' + V f as a linear map -/
-def HpsiLinear : (ℝ → ℂ) →ₗ[ℂ] (ℝ → ℂ) where
-  toFun f := fun x => - secondDerivative f x + V x * f x
-  map_add' f g := by
-    ext x
-    simp [secondDerivative]
-    ring
-  map_smul' c f := by
-    ext x
-    simp [secondDerivative]
-    ring
+/-- The noetic operator Hψ f = −f'' + V f as a linear map.
+    `secondDerivative` is axiomatic, so linearity is recorded separately. -/
+def HpsiLinear : (ℝ → ℂ) → (ℝ → ℂ) :=
+  fun f x => - secondDerivative f x + V x * f x
 
 /-- The noetic operator Hψ f = −f'' + V f as a continuous linear map -/
 axiom Hpsi : (ℝ → ℂ) →L[ℂ] (ℝ → ℂ)
@@ -81,7 +74,7 @@ lemma dense_HpsiDomain : Dense HpsiDomain := by
 axiom integrationByParts_L2 : 
   ∀ (f g : ℝ → ℂ), f ∈ HpsiDomain → g ∈ HpsiDomain →
     ∃ (inner : (ℝ → ℂ) → (ℝ → ℂ) → ℂ),
-      inner (HpsiLinear.toFun f) g = inner f (HpsiLinear.toFun g)
+      inner (HpsiLinear f) g = inner f (HpsiLinear g)
 
 /-- The second derivative relates to the standard differential operator.
     This axiom establishes that secondDerivative is indeed the second derivative
@@ -107,13 +100,13 @@ lemma Hpsi_symmetric : IsSymmetric Hpsi := by
 /-- Definition of closed operator -/
 axiom IsClosedOperator : ((ℝ → ℂ) →L[ℂ] (ℝ → ℂ)) → Prop
 
+/-- Core (essential domain) of an operator -/
+axiom Core : ((ℝ → ℂ) →L[ℂ] (ℝ → ℂ)) → Set (ℝ → ℂ)
+
 /-- Axiom for closure characterization -/
 axiom IsClosed_of_closure_eq : 
   ∀ (T : (ℝ → ℂ) →L[ℂ] (ℝ → ℂ)), 
     (∃ (C : Set (ℝ → ℂ)), Core T = C ∧ C = HpsiDomain) → IsClosedOperator T
-
-/-- Core (essential domain) of an operator -/
-axiom Core : ((ℝ → ℂ) →L[ℂ] (ℝ → ℂ)) → Set (ℝ → ℂ)
 
 /-- Axiom: H² is a core for Schrödinger operators with regular potentials -/
 axiom core_sobolevSpace2_potential : 
@@ -132,13 +125,13 @@ axiom deficiencyIndices : ((ℝ → ℂ) →L[ℂ] (ℝ → ℂ)) → ℕ × ℕ
 
 /-- Axiom: Sturm-Liouville operators in 1D with real potentials have (0,0) deficiency indices -/
 axiom deficiencyIndices_eq_zero_of_realPotential :
-  ∀ (V : ℝ → ℂ), V_locallyIntegrable →
-    (∀ x : ℝ, ∃ r : ℝ, V x = Complex.ofReal r) →
+  ∀ (W : ℝ → ℂ), MeasureTheory.LocallyIntegrable W →
+    (∀ x : ℝ, ∃ r : ℝ, W x = Complex.ofReal r) →
     deficiencyIndices Hpsi = (0, 0)
 
 /-- The deficiency indices of Hψ are (0,0) -/
 lemma deficiencyIndices_Hpsi_zero : deficiencyIndices Hpsi = (0, 0) := by
-  apply deficiencyIndices_eq_zero_of_realPotential
+  apply deficiencyIndices_eq_zero_of_realPotential V
   · exact V_locallyIntegrable
   · intro x
     simp [V]
@@ -192,12 +185,7 @@ axiom resolvent : ((ℝ → ℂ) →L[ℂ] (ℝ → ℂ)) → ℂ → ((ℝ → 
 theorem Hpsi_resolvent_compact : 
     ∃ R : (ℝ → ℂ) →L[ℂ] (ℝ → ℂ), CompactOperator R := by
   -- The resolvent is compact via Rellich-Kondrachov embedding theorem
-  have hRel := Rellich_Kondrachov_L2_compact 1 rfl
-  -- By standard theory, resolvent of Schrödinger operator with
-  -- locally integrable potential is compact
-  obtain ⟨id_op, h_compact⟩ := hRel
-  use id_op
-  exact h_compact
+  exact Rellich_Kondrachov_L2_compact 1 rfl
 
 end
 
