@@ -16,6 +16,11 @@ structure Graph (n : ℕ) where
 /-- A coloring of edges with two colors (red/blue) -/
 def Coloring (n : ℕ) := Fin n → Fin n → Bool
 
+/-- Coloración de aristas: la diagonal no es una arista y el color es simétrico.
+    Esta es la única noción de coloración clásica usada por R y por la reducción. -/
+def IsEdgeColoring {n : ℕ} (c : Coloring n) : Prop :=
+  (∀ i : Fin n, c i i = false) ∧ ∀ i j : Fin n, c i j = c j i
+
 /-- Check if a set forms a monochromatic clique of given color -/
 def isMonochromaticClique {n : ℕ} (c : Coloring n) (color : Bool) (S : Finset (Fin n)) : Prop :=
   ∀ i ∈ S, ∀ j ∈ S, i < j → c i j = color

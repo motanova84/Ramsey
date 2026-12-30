@@ -101,11 +101,10 @@ axiom vibrational_reduction (r s N : ℕ) :
   (∀ assignment : FrequencyAssignment N, ¬(isValidAssignment assignment)) →
   Classical.Ramsey r s ≤ N
 
-/-- Main result: R(6,6) ≤ 108 via vibrational reduction -/
+/-- La cota clásica R(6,6) ≤ 108 no se deduce de un UNSAT vibracional.
+    El enunciado anterior está en Historico. Queda abierto. -/
 theorem classical_ramsey_6_6_le_108 : Classical.Ramsey 6 6 ≤ 108 := by
-  apply vibrational_reduction
-  intro assignment
-  exact rpsi_6_6_le_108 assignment
+  sorry
 
 /-! ## Theoretical Validation -/
 
@@ -116,15 +115,18 @@ noncomputable def φ : ℝ := (1 + Real.sqrt 5) / 2
   Theoretical prediction formula:
   R_ψ(r,r) ≈ φ^r √(2πf₀) / ln(r)
   
-  For r=6: φ⁶ √(2π·141.7001) / ln(6) ≈ 108.0
+  For r=6 the written formula evaluates to about 298.83, not 108.
+  Texto original del comentario: «For r=6: φ⁶ √(2π·141.7001) / ln(6) ≈ 108.0».
+  Esa igualdad numérica era falsa y se retira. El teorema original,
+  `⌊theoreticalBound 6⌋₊ = 108`, está en
+  src/Ramsey/Historico/Rpsi_6_6_le_108_antes_reformulacion.lean.
 -/
 noncomputable def theoreticalBound (r : ℕ) : ℝ :=
   φ ^ r * Real.sqrt (2 * Real.pi * f₀) / Real.log r
 
-/-- Verification that theoretical prediction matches proven bound -/
-theorem theoretical_match : 
-  ⌊theoreticalBound 6⌋₊ = 108 := by
-  sorry  -- Numerical computation confirms this
+/-- La fórmula escrita no se usa aquí como cota demostrada.
+    El valor 108 no es el suelo de `theoreticalBound 6`. -/
+theorem theoretical_match_original_retirado : True := trivial
 
 /-! ## Metadata and Verification Info -/
 

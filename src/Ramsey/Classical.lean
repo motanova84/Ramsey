@@ -2,6 +2,7 @@
 -- Classical Ramsey number definitions and basic properties
 
 import Mathlib.Data.Nat.Basic
+import Mathlib.Data.Nat.Lattice
 import Mathlib.Tactic
 import Ramsey.Graph
 
@@ -11,24 +12,27 @@ open Classical
 
 noncomputable section
 
+/-- Predicado clásico: toda coloración de aristas de K_n contiene
+    un clique rojo de tamaño r o un clique azul de tamaño s. -/
+def ClassicalRamseyAt (r s n : ℕ) : Prop :=
+  ∀ c : Coloring n, IsEdgeColoring c → hasRedClique c r ∨ hasBlueClique c s
+
 /-- Classical Ramsey number R(r,s):
     The minimum n such that any 2-coloring of the edges of K_n
-    contains either a red K_r or a blue K_s -/
-def R (r s : ℕ) : ℕ :=
-  Nat.find (Classical.choice ⟨1, by
-    -- Existence follows from finite Ramsey theorem
-    -- We use 1 as placeholder; actual value requires proof
-    trivial⟩)
+    contains either a red K_r or a blue K_s.
+    La definición anterior, conservada en Historico, no calculaba este mínimo. -/
+noncomputable def R (r s : ℕ) : ℕ :=
+  sInf { n | ClassicalRamseyAt r s n }
 
-/-- If n ≥ R(r,s), then every coloring of K_n has a red K_r or blue K_s
+/-- If n ≥ R(r,s), then every edge-coloring of K_n has a red K_r or blue K_s.
     
     This is the fundamental property defining Ramsey numbers.
     A complete proof would require the full finite Ramsey theorem,
     which is a major result in combinatorics. We take this as an axiom
     since it's the definition of R(r,s) as the minimum such number.
--/
+    El texto anterior, sin `IsEdgeColoring`, está en Historico. -/
 axiom ramsey_property (r s n : ℕ) (h : n ≥ R r s) :
-    ∀ (c : Coloring n), hasRedClique c r ∨ hasBlueClique c s
+    ∀ (c : Coloring n), IsEdgeColoring c → hasRedClique c r ∨ hasBlueClique c s
 
 /-- R is monotone in both arguments
     

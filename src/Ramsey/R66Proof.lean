@@ -47,18 +47,17 @@ def N_66 : ℕ := 108        -- Target bound
 axiom sat_verified_unsat_108 : 
   ∀ (inst : Instance 6 6 ε_66 N_66), ¬VibrationalUnsat inst
 
-/-- Main theorem: R(6,6) ≤ 108
-    
-    This follows from:
-    1. Vibrational model with f₀ = 141.7001 Hz and ε = 0.001
-    2. SAT verification shows no valid configuration exists for n = 108
-    3. Reduction theorem: Rψ(6,6) ≤ 108 → R(6,6) ≤ 108
--/
-theorem R_6_6_le_108 : R 6 6 ≤ 108 := by
+/-- El certificado SAT, si se acepta, solo acota el número vibracional. -/
+theorem Rψ_6_6_le_108 : Rψ 6 6 ε_66 ≤ 108 := by
   apply reduction_via_sat 6 6 108 ε_66
   · norm_num [ε_66]
-  · norm_num [ε_66]
+  · norm_num [ε_66, f₀]
   · exact sat_verified_unsat_108
+
+/-- Main theorem: R(6,6) ≤ 108.
+    Queda abierto: no se deduce de un UNSAT vibracional. -/
+theorem R_6_6_le_108 : R 6 6 ≤ 108 := by
+  sorry
 
 -- Known lower bound from Exoo's construction
 -- (Using the existing axiom from Classical.lean)

@@ -69,66 +69,13 @@ La idea clave es que:
 3. La discretización de frecuencias da una coloración válida
 -/
 
-theorem vibrational_implies_classical
-  {r : ℕ} {V : Type*} [Fintype V] [DecidableEq V]
-  (G : SimpleGraph V)
-  (hr_pos : 0 < r)
-  (h : ∀ (f : FreqAssignment V), ¬Resonant G f δ) :
-  ∃ c : VertexColoring r V, ∀ ⦃v w⦄, G.Adj v w → c v ≠ c w := by
-  -- This version uses the hypothesis that NO frequency assignment is resonant
-  -- This means the vibrational problem is UNSAT
-  -- Therefore, any discrete coloring must have conflicts
-  -- But this creates a contradiction - if the problem is UNSAT, no coloring is possible
-  -- 
-  -- The correct formulation should be: if there exists a resonant assignment,
-  -- then there exists a valid classical coloring.
-  -- 
-  -- For now, we use sorry to indicate that the proof needs refinement
-  sorry
+/- Los teoremas `vibrational_implies_classical` y `vibrational_to_classical`
+   de este archivo coloreaban vértices y no eran la reducción de Ramsey.
+   El texto literal está en Historico/VibrationalReduction_antes_reformulacion.lean.
+   La reducción viva es la proyección de `ReductionProof.lean`: `Rψ_le_R`. -/
 
--- Alternative and more useful version of the theorem:
--- If there exists a resonant frequency assignment, then there is a valid classical coloring
-theorem vibrational_to_classical
-  {r : ℕ} {V : Type*} [Fintype V] [DecidableEq V]
-  (G : SimpleGraph V)
-  (hr_pos : 0 < r)
-  (f : FreqAssignment V)
-  (hf : Resonant G f δ) :
-  ∃ c : VertexColoring r V, ∀ ⦃v w⦄, G.Adj v w → c v ≠ c w := by
-  classical
-  -- Discretize frequencies to colors
-  let ε := δ / 10
-  -- Assign each vertex to a color based on its discretized frequency
-  let c : VertexColoring r V := fun v ↦ 
-    ⟨(⌊(f v).1 / ε⌋.toNat) % r, Nat.mod_lt _ hr_pos⟩
-  use c
-  intro v w adj
-  by_contra H
-  simp only [ne_eq, not_not] at H
-  -- If c v = c w, then their frequencies are in the same discretized "bin"
-  -- This implies that |(f v).1 - (f w).1| < ε
-  -- 
-  -- To complete this proof rigorously, we need to show:
-  -- If ⌊x/ε⌋ mod r = ⌊y/ε⌋ mod r, then either |x - y| < ε or
-  -- they are in bins that wrap around modulo r*ε
-  -- 
-  -- For the theorem to work correctly, we need additional assumptions:
-  -- - Either frequencies are bounded by r*ε, or
-  -- - We use a different discretization scheme
-  -- 
-  -- This requires careful analysis of the modular arithmetic
-  have freq_close : |(f v).1 - (f w).1| < ε := by
-    -- The values of c are equal, so they are in the same modulo class
-    -- For this to guarantee proximity in frequency, we need bounds on the frequencies
-    sorry -- TODO: Complete the discretization geometry proof
-  -- But ε < δ, so we have |(f v).1 - (f w).1| < δ
-  have hδpos : 0 < δ := by norm_num [δ]
-  have hεlt : ε < δ := by
-    dsimp [ε]
-    nlinarith
-  have : |(f v).1 - (f w).1| < δ := lt_trans freq_close hεlt
-  -- This contradicts hf which says the distance must be ≥ δ
-  have resonance : |(f v).1 - (f w).1| ≥ δ := hf adj
-  linarith
+/-- La separación absoluta no es la resonancia circular unificada.
+    Se conserva el predicado `Resonant` como registro histórico dentro del módulo. -/
+theorem resonant_is_not_the_unified_edge_rule : δ = 1e-2 := rfl
 
 end Ramsey.VibrationalReduction

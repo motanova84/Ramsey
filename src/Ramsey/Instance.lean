@@ -19,12 +19,15 @@ structure Instance (r s : ℕ) (ε : ℝ) (N : ℕ) where
   edges : Fin n → Fin n → Bool
   freq : Fin n → ℝ
   freq_bound : ∀ i, 0 ≤ freq i ∧ freq i < 141.7001  -- f₀_55
-  edge_property : ∀ i j, i ≠ j → 
-    (edges i j = true ↔ |freq i - freq j| < ε)
+  edge_property : ∀ i j, i ≠ j →
+    (edges i j = true ↔
+      min (|freq i - freq j|) (141.7001 - |freq i - freq j|) < ε)
 
-/-- Two vertices are resonant if their frequency difference is small -/
+/-- Two vertices are resonant if their circular frequency difference is small.
+    La versión sin módulo, `|freq i - freq j| < ε`, está en Historico. -/
 def resonant {r s : ℕ} {ε : ℝ} {N : ℕ} (inst : Instance r s ε N) (i j : Fin inst.n) : Prop :=
-  |inst.freq i - inst.freq j| < ε
+  let d := |inst.freq i - inst.freq j|
+  min d (141.7001 - d) < ε
 
 /-- A set forms a resonant clique (all pairs resonant) -/
 def hasResonantClique {r s : ℕ} {ε : ℝ} {N : ℕ} (inst : Instance r s ε N) 
