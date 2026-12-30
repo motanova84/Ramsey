@@ -1,4 +1,5 @@
 -- Classical.lean
+-- José Manuel Mota Burruezo · QCAL · ICQ (Instituto Conciencia Cuántica)
 -- Classical Ramsey number definitions and basic properties
 
 import Mathlib.Data.Nat.Basic
@@ -56,9 +57,11 @@ axiom R_symm (r s : ℕ) : R r s = R s r
     R(1,n) = 1 because any single vertex forms a red K₁ (trivially).
     Similarly R(n,1) = 1.
 -/
-axiom R_1_n (n : ℕ) : R 1 n = 1
+-- Los axiomas sin hipótesis están en Historico/AxiomasRetirados.lean.
+-- Con n = 0 la definición da R 1 0 = 0 y R 0 1 = 0, porque el clique vacío existe.
+axiom R_1_n (n : ℕ) (_hn : 1 ≤ n) : R 1 n = 1
 
-axiom R_n_1 (n : ℕ) : R n 1 = 1
+axiom R_n_1 (n : ℕ) (_hn : 1 ≤ n) : R n 1 = 1
 
 /-- Known small values -/
 axiom R_3_3_eq : R 3 3 = 6
@@ -86,9 +89,11 @@ def R_lower_bound (r s N : ℕ) : Prop :=
     
     This axiom is not used in the critical path to R_5_5_exact.
 -/
-axiom exists_counterexample_of_lt_R (r s n : ℕ) (h : R r s ≥ n) :
-    ∃ (m : ℕ) (hm : m = n) (g : Graph m) (c : Coloring m),
-      g = completeGraph m ∧ isValidRamseyColoring c r s
+-- El axioma original, con hipótesis `R ≥ n`, está en Historico/AxiomasRetirados.lean.
+-- Era falso en n = R r s. El enunciado correcto queda abierto.
+theorem exists_counterexample_of_lt_R (r s n : ℕ) (_h : n < R r s) :
+    ∃ c : Coloring n, IsEdgeColoring c ∧ isValidRamseyColoring c r s := by
+  sorry
 
 end
 

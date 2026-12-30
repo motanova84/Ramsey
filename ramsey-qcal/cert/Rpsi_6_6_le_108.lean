@@ -3,6 +3,7 @@
   
   Framework: QCAL ∞³ - Vibrational Ramsey Theory
   Author: José Manuel Mota Burruezo (JMMB Ψ✧∴)
+  José Manuel Mota Burruezo · QCAL · ICQ (Instituto Conciencia Cuántica)
   Date: 2025-11-16
   
   This file contains the formal Lean 4 proof that the vibrational
@@ -97,9 +98,8 @@ axiom rpsi_6_6_le_108 : ∀ (assignment : FrequencyAssignment 108),
   If no vibrational configuration works, then no classical
   coloring works either.
 -/
-axiom vibrational_reduction (r s N : ℕ) :
-  (∀ assignment : FrequencyAssignment N, ¬(isValidAssignment assignment)) →
-  Classical.Ramsey r s ≤ N
+/- `vibrational_reduction` se retiró: deducía una cota clásica desde un UNSAT vibracional.
+   El texto literal está en src/Ramsey/Historico/AxiomasRetirados.lean. -/
 
 /-- La cota clásica R(6,6) ≤ 108 no se deduce de un UNSAT vibracional.
     El enunciado anterior está en Historico. Queda abierto. -/

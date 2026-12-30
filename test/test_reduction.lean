@@ -1,4 +1,5 @@
 -- test_reduction.lean
+-- José Manuel Mota Burruezo · QCAL · ICQ (Instituto Conciencia Cuántica)
 -- Tests for the reduction theorem Rψ → R
 
 import Ramsey.Graph
@@ -17,12 +18,12 @@ example {n r s : ℕ} {ε : ℝ} (inst : Instance r s ε n) :
   use vibToClassical inst
 
 -- Test basic properties of reduction
-example (r s N : ℕ) (ε : ℝ) (hε : 0 < ε) (hε_small : ε < 1) :
+-- El texto anterior, que concluía `R r s ≤ N`, está en Historico.
+example (r s N : ℕ) (ε : ℝ) (hε : 0 < ε) (hε_small : ε < f₀) :
     (∀ (inst : Instance r s ε N), ¬VibrationalUnsat inst) →
-    R r s ≤ N := by
+    Rψ r s ε ≤ N := by
   intro h
-  exact vibrational_implies_classical r s N ε hε hε_small h
-  exact vibrational_implies_classical r s N ε h
+  exact reduction_via_sat r s N ε hε hε_small h
 
 -- Test that vibrational unsat implies classical valid coloring
 example {n r s : ℕ} {ε : ℝ} (inst : Instance r s ε n) 

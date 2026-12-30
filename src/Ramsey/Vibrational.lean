@@ -1,6 +1,7 @@
 -- Vibrational.lean
 -- Vibrational Ramsey Theory: Definition of Rψ(r,s) and connection to harmonic structure
 -- José Manuel Mota Burruezo · QCAL · ICQ (Instituto Conciencia Cuántica)
+-- Auditoría 2026-12-30: el axioma polinómico exige 2 ≤ r y 2 ≤ s.
 -- Definición anterior conservada en Historico/Vibrational_antes_reformulacion.lean
 
 import Mathlib.Data.Real.Basic
@@ -87,8 +88,12 @@ noncomputable def Rψ (r s : ℕ) (ε : ℝ) : ℕ :=
 /-- Vibrational model has polynomial growth
     Theorem 3.4: Rψ(r,s,ε) = O(√(rs) × ln(rs))
     Se conserva como axioma previo; no se usa en la reducción. -/
-axiom vibrational_polynomial_bound (r s : ℕ) (ε : ℝ) (h : 0 < ε) :
-  ∃ C : ℝ, ∀ r s, Rψ r s ε ≤ C * Real.sqrt (r * s) * Real.log (r * s)
+-- El axioma original, sin `2 ≤ r` ni `2 ≤ s`, está en Historico/AxiomasRetirados.lean.
+-- Era falso en r = s = 1, porque log(1) = 0 y Rψ 1 1 ε = 1.
+axiom vibrational_polynomial_bound (r s : ℕ) (ε : ℝ) (h : 0 < ε)
+    (_hr : 2 ≤ r) (_hs : 2 ≤ s) :
+  ∃ C : ℝ, ∀ r s, 2 ≤ r → 2 ≤ s →
+    Rψ r s ε ≤ C * Real.sqrt (r * s) * Real.log (r * s)
 
 end
 
