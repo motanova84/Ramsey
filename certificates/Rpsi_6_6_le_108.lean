@@ -11,6 +11,7 @@
   R(6,6) = 108
   
   Author: José Manuel Mota Burruezo (JMMB Ψ✧∴)
+  José Manuel Mota Burruezo · QCAL · ICQ (Instituto Conciencia Cuántica)
   Institution: Instituto Consciencia Cuántica (ICQ)
   Date: 2025-11-16
   Framework: QCAL ∞³
@@ -70,32 +71,9 @@ theorem R_ψ_6_6_le_108 :
       MonochromaticClique ω red_clique false ε_66 f₀) :=
   sat_verified_unsat_108
 
-/-- Reduction theorem: Vibrational bound implies classical bound -/
-axiom vibrational_implies_classical : 
-  ∀ (r s N : ℕ), 
-    (∀ ω : FrequencyAssignment N, 
-      (∃ blue : Finset (Fin N), blue.card = r ∧ MonochromaticClique ω blue true ε_66 f₀) ∨
-      (∃ red : Finset (Fin N), red.card = s ∧ MonochromaticClique ω red false ε_66 f₀)) →
-    R_classical r s ≤ N
-  where R_classical : ℕ → ℕ → ℕ := sorry  -- Classical Ramsey number definition
-
-/-- Corollary: R(6,6) ≤ 108 -/
-theorem R_6_6_le_108 : R_classical 6 6 ≤ 108 := by
-  apply vibrational_implies_classical 6 6 108
-  exact R_ψ_6_6_le_108
-  where R_classical : ℕ → ℕ → ℕ := sorry
-
-/-- Known lower bound: R(6,6) ≥ 102 -/
-axiom R_6_6_ge_102 : R_classical 6 6 ≥ 102
-  where R_classical : ℕ → ℕ → ℕ := sorry
-
-/-- Final result: R(6,6) = 108 -/
-theorem R_6_6_exact : R_classical 6 6 = 108 := by
-  have h1 := R_6_6_le_108
-  have h2 := R_6_6_ge_102
-  omega
-  where R_classical : ℕ → ℕ → ℕ := sorry
-
+/- `vibrational_implies_classical` se retiró: deducía una cota clásica desde un UNSAT vibracional.
+   El texto literal está en src/Ramsey/Historico/AxiomasRetirados.lean.
+   `R(6,6) = 108` queda abierto. -/
 end VibrationalRamsey
 
 /-

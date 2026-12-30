@@ -1,4 +1,5 @@
 -- test/TestReduction.lean
+-- José Manuel Mota Burruezo · QCAL · ICQ (Instituto Conciencia Cuántica)
 -- Comprehensive unit tests for the vibrational→classical reduction
 import Ramsey.Graph
 import Ramsey.Classical
@@ -48,8 +49,8 @@ example : 0 < f₀ := by
 -- Test 7: El teorema de reducción compila para diferentes parámetros
 example (r s N : ℕ) (ε : ℝ)
     (h : ∀ (inst : Instance r s ε N), ¬VibrationalUnsat inst) :
-    R r s ≤ N :=
-  vibrational_implies_classical r s N h
+    Rψ r s ε ≤ N :=
+  Nat.sInf_le h
 
 -- Test 8: Simetría de números de Ramsey
 example (r s : ℕ) : R r s = R s r := R_symm r s

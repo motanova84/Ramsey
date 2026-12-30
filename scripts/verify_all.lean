@@ -1,4 +1,5 @@
 -- scripts/verify_all.lean
+-- José Manuel Mota Burruezo · QCAL · ICQ (Instituto Conciencia Cuántica)
 -- Comprehensive verification script that checks all proofs and tests
 
 import Ramsey.Graph
@@ -52,13 +53,15 @@ def verify_N : N_55 = 43 := rfl
 /-- Verify reduction theorem works -/
 def verify_reduction (r s N : ℕ) (ε : ℝ) 
     (h : ∀ (inst : Instance r s ε N), ¬VibrationalUnsat inst) :
-    R r s ≤ N := 
-  vibrational_implies_classical r s N h
+    Rψ r s ε ≤ N :=
+  Nat.sInf_le h
 
-/-- Verify SAT-based reduction -/
-def verify_sat_reduction : R 5 5 ≤ 43 := by
+/-- Verify SAT-based reduction. Solo acota el número vibracional. -/
+def verify_sat_reduction : Rψ 5 5 ε_55 ≤ 43 := by
   apply reduction_via_sat 5 5 43 ε_55
-  exact sat_verified_unsat_43
+  · norm_num [ε_55]
+  · norm_num [ε_55, f₀]
+  · exact sat_verified_unsat_43
 
 /-! ## Classical Properties Verification -/
 

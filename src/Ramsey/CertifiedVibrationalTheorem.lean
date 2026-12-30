@@ -1,4 +1,5 @@
 -- CertifiedVibrationalTheorem.lean
+-- José Manuel Mota Burruezo · QCAL · ICQ (Instituto Conciencia Cuántica)
 -- TEOREMA RAMSEY VIBRACIONAL CERTIFICADO
 -- Formal statement and certification of the main polynomial bound theorem
 
@@ -110,7 +111,10 @@ JUSTIFICATION:
 - The bound φ·√(rs)·ln(rs) approximates observed values with small error
 - This is consistent with the underlying harmonic resonance structure
 -/
-axiom vibrational_polynomial_bound_formula (r s : ℕ) (ε : ℝ) (hε : 0 < ε) :
+-- El axioma original está en Historico/AxiomasRetirados.lean.
+-- Era falso en r = s = 1: la cota numérica es 0.01 y n = 0 no fuerza un clique de tamaño 1.
+axiom vibrational_polynomial_bound_formula (r s : ℕ) (ε : ℝ) (hε : 0 < ε)
+    (_hr : 2 ≤ r) (_hs : 2 ≤ s) :
     ∃ (n : ℕ), (n : ℝ) ≤ C_bound * Real.sqrt (r * s) * Real.log (r * s) + δ_small ∧
     ∀ (inst : Instance r s ε n), ¬VibrationalUnsat inst
 
