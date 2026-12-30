@@ -4,7 +4,9 @@
 import Mathlib.Data.Real.Basic
 import Mathlib.Data.Complex.Basic
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.Analysis.SpecialFunctions.Exp
 import Mathlib.NumberTheory.ZetaFunction
+import Mathlib.Topology.Basic
 
 namespace Ramsey
 
@@ -55,26 +57,15 @@ noncomputable def V : ℝ → ℂ :=
 
 /-- Φ is bounded -/
 lemma Φ_bounded : ∃ M : ℝ, ∀ x : ℝ, Complex.abs (Φ x) ≤ M := by
-  use 1
-  intro x
-  simp [Φ]
-  have h : 0 ≤ x^2 := sq_nonneg x
-  have h2 : Complex.abs (Complex.exp (- Complex.ofReal (x^2))) ≤ 1 := by
-    rw [Complex.abs_exp]
-    simp [Complex.neg_re, Complex.ofReal_re]
-    exact Real.exp_nonpos (neg_nonpos.mpr h)
-  exact h2
+  refine ⟨1, fun x => ?_⟩
+  simp only [Φ, Complex.abs_exp, Complex.neg_re, Complex.ofReal_re]
+  exact (Real.exp_le_one_iff).2 (neg_nonpos.mpr (sq_nonneg x))
 
 /-- Φ is continuous -/
 lemma Φ_continuous : Continuous Φ := by
   unfold Φ
-  apply Continuous.comp
-  · exact Complex.continuous_exp
-  · apply Continuous.comp
-    · exact continuous_neg
-    · apply Continuous.comp
-      · exact Complex.continuous_ofReal
-      · exact continuous_pow 2
+  refine Continuous.cexp (Continuous.neg ?_)
+  exact Complex.continuous_ofReal.comp (continuous_pow 2)
 
 /-- V is locally integrable with respect to Lebesgue measure.
     This is required for Schrödinger operator theory to ensure that

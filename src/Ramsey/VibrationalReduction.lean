@@ -122,7 +122,11 @@ theorem vibrational_to_classical
     -- For this to guarantee proximity in frequency, we need bounds on the frequencies
     sorry -- TODO: Complete the discretization geometry proof
   -- But ε < δ, so we have |(f v).1 - (f w).1| < δ
-  have : |(f v).1 - (f w).1| < δ := by linarith
+  have hδpos : 0 < δ := by norm_num [δ]
+  have hεlt : ε < δ := by
+    dsimp [ε]
+    nlinarith
+  have : |(f v).1 - (f w).1| < δ := lt_trans freq_close hεlt
   -- This contradicts hf which says the distance must be ≥ δ
   have resonance : |(f v).1 - (f w).1| ≥ δ := hf adj
   linarith

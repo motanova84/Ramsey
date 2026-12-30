@@ -8,7 +8,6 @@ import Ramsey.Graph
 import Ramsey.Classical
 import Ramsey.Vibrational
 import Ramsey.Reduction
-import Ramsey.Instance
 
 namespace Ramsey
 
@@ -17,8 +16,7 @@ open Classical
 noncomputable section
 
 /-- Parameters for R(5,5) proof -/
-def f₀ : ℝ := 141.7001  -- Hz, universal coherence frequency
-def ε_55 : ℝ := 0.001   -- Coherence threshold
+noncomputable def f₀ : ℝ := 141.7001  -- Hz, universal coherence frequency
 def N_55 : ℕ := 43      -- Target bound
 
 /-- Axiom: SAT solver (Z3/Kissat) verification
@@ -82,7 +80,7 @@ theorem R_5_5_tight_bound : 43 ≤ R 5 5 ∧ R 5 5 ≤ 43 := by
 -/
 theorem R_5_5_exact : R 5 5 = 43 := by
   have h := R_5_5_tight_bound
-  omega
+  exact le_antisymm h.2 h.1
 
 /-- Verification that theorem is well-formed -/
 example : R 5 5 = 43 := R_5_5_exact

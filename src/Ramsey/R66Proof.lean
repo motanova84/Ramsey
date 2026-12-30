@@ -56,10 +56,12 @@ axiom sat_verified_unsat_108 :
 -/
 theorem R_6_6_le_108 : R 6 6 ≤ 108 := by
   apply reduction_via_sat 6 6 108 ε_66
-  exact sat_verified_unsat_108
+  · norm_num [ε_66]
+  · norm_num [ε_66]
+  · exact sat_verified_unsat_108
 
-/-- Known lower bound from Exoo's construction
-    (Using the existing axiom from Classical.lean) -/
+-- Known lower bound from Exoo's construction
+-- (Using the existing axiom from Classical.lean)
 -- Note: R_6_6_lower_classical is defined in Classical.lean
 
 /-- Corollary: Combined with known lower bound, R(6,6) ∈ {102, ..., 108} -/

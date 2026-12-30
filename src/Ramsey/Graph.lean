@@ -18,17 +18,17 @@ def Coloring (n : ℕ) := Fin n → Fin n → Bool
 
 /-- Check if a set forms a monochromatic clique of given color -/
 def isMonochromaticClique {n : ℕ} (c : Coloring n) (color : Bool) (S : Finset (Fin n)) : Prop :=
-  ∀ i j ∈ S, i < j → c i j = color
+  ∀ i ∈ S, ∀ j ∈ S, i < j → c i j = color
 
 /-- A clique in a graph -/
 def isClique {n : ℕ} (g : Graph n) (S : Finset (Fin n)) : Prop :=
-  ∀ i j ∈ S, i ≠ j → g.edge i j
+  ∀ i ∈ S, ∀ j ∈ S, i ≠ j → g.edge i j
 
 /-- The complete graph on n vertices -/
 def completeGraph (n : ℕ) : Graph n where
   edge i j := i ≠ j
   symm := fun i j h => Ne.symm h
-  irrefl := fun i => id
+  irrefl := fun i h => h rfl
 
 /-- Check if coloring contains a red clique of size r -/
 def hasRedClique {n : ℕ} (c : Coloring n) (r : ℕ) : Prop :=

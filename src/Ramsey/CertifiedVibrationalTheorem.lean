@@ -54,13 +54,13 @@ Universal structural constant: f₀ = 141.7001 Hz
 -/
 
 /-- Universal coherence frequency f₀ -/
-def f₀ : ℝ := 141.7001
+noncomputable def f₀ : ℝ := 141.7001
 
 /-- Golden ratio φ = (1 + √5) / 2 -/
-def φ : ℝ := (1 + Real.sqrt 5) / 2
+noncomputable def φ : ℝ := (1 + Real.sqrt 5) / 2
 
 /-- Resonance threshold for R_ψ(5,5) -/
-def ε_rpsi_55 : ℝ := 0.037
+noncomputable def ε_rpsi_55 : ℝ := 0.037
 
 /-- Discretization grid -/
 def grid_size : ℕ := 128
@@ -68,10 +68,10 @@ def grid_size : ℕ := 128
 /-! ## Certificate Constants -/
 
 /-- Constant C in the polynomial bound -/
-def C_bound : ℝ := φ  -- Using golden ratio as the natural constant
+noncomputable def C_bound : ℝ := φ  -- Using golden ratio as the natural constant
 
 /-- Small constant δ > 0 for error term -/
-def δ_small : ℝ := 0.01
+noncomputable def δ_small : ℝ := 0.01
 
 /-! ## Main Theorem Statements -/
 
@@ -139,17 +139,23 @@ theorem Rψ_5_5_formula_consistency :
     C_bound * Real.sqrt (5 * 5) * Real.log (5 * 5) > 0 := by
   unfold C_bound φ
   -- φ ≈ 1.618, √25 = 5, log(25) > 0
-  have h_phi_pos : (1 + Real.sqrt 5) / 2 > 0 := by
-    have h1 : (1 : ℝ) > 0 := one_pos
-    have h2 : Real.sqrt 5 > 0 := Real.sqrt_pos.mpr (by norm_num : (5 : ℝ) > 0)
+  have h_phi_pos : 0 < (1 + Real.sqrt 5) / 2 := by
+    have h1 : (0 : ℝ) < 1 := one_pos
+    have h2 : 0 < Real.sqrt 5 := Real.sqrt_pos.mpr (by norm_num : (0 : ℝ) < 5)
     linarith
-  have h_sqrt_pos : Real.sqrt (5 * 5 : ℕ) > 0 := by
-    simp only [Nat.cast_mul, Nat.cast_ofNat]
-    exact Real.sqrt_pos.mpr (by norm_num : (25 : ℝ) > 0)
-  have h_log_pos : Real.log (5 * 5 : ℕ) > 0 := by
-    simp only [Nat.cast_mul, Nat.cast_ofNat]
+  have hcast : ((5 * 5 : ℕ) : ℝ) = 25 := by norm_num
+  have h_sqrt_pos : 0 < Real.sqrt ((5 * 5 : ℕ) : ℝ) := by
+    rw [hcast]
+    exact Real.sqrt_pos.mpr (by norm_num : (0 : ℝ) < 25)
+  have h_log_pos : 0 < Real.log ((5 * 5 : ℕ) : ℝ) := by
+    rw [hcast]
     exact Real.log_pos (by norm_num : (1 : ℝ) < 25)
-  exact mul_pos (mul_pos h_phi_pos h_sqrt_pos) h_log_pos
+  have hmul : 0 < Real.sqrt ((5 * 5 : ℕ) : ℝ) * Real.log ((5 * 5 : ℕ) : ℝ) :=
+    mul_pos h_sqrt_pos h_log_pos
+  have hC : 0 < C_bound := by
+    unfold C_bound φ
+    exact h_phi_pos
+  simpa [mul_assoc] using mul_pos hC hmul
 
 /--
 Classical result: R(5,5) = 43
@@ -183,7 +189,7 @@ Note: These connections are part of the QCAL ∞³ theoretical framework.
 -/
 structure UnifiedTheoryConnection where
   /-- The universal base frequency -/
-  frequency : ℝ := 141.7001
+  frequency : ℝ
   /-- Theoretical connection to complexity reduction -/
   complexity_reduction : Prop := True
   /-- Connection to spectral theory -/
@@ -196,7 +202,7 @@ structure UnifiedTheoryConnection where
 /--
 The canonical unified theory connection instance.
 -/
-def qcal_connection : UnifiedTheoryConnection := {
+noncomputable def qcal_connection : UnifiedTheoryConnection := {
   frequency := f₀
   complexity_reduction := True
   spectral_emergence := True
